@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
@@ -9,6 +9,7 @@ function CreditScoreCard({ address }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [prevScore, setPrevScore] = useState(null);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     if (!address) return;
@@ -53,6 +54,12 @@ function CreditScoreCard({ address }) {
       
       setPrevScore(oldScore);
       setMessage(success ? '✓ Transaction successful' : '✗ Transaction failed');
+      
+      if (success && newScore > oldScore) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 1500);
+      }
+      
       await fetchProfile();
       await fetchLoans();
       setTimeout(() => {
@@ -78,11 +85,27 @@ function CreditScoreCard({ address }) {
                      profile?.score >= 600 ? 'text-yellow-400' : 'text-red-400';
   const riskLevel = profile?.score >= 700 ? 'Low Risk' : 
                     profile?.score >= 600 ? 'Medium Risk' : 'High Risk';
-  const scoreGlow = profile?.score >= 700 ? 'shadow-green-500/50' : 
-                    profile?.score >= 600 ? 'shadow-yellow-500/50' : 'shadow-red-500/50';
 
   return (
-    <div className="neon-card rounded-lg p-6 border border-gray-700">
+    <div className="neon-card rounded-lg p-6 border border-gray-700 relative overflow-hidden">
+      {/* Confetti container */}
+      {showConfetti && (
+        <div className="absolute inset-0 pointer-events-none z-20">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={i}
+              className="confetti"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                background: ['#FF5C1D', '#FF8C42', '#FFB347', '#10B981'][Math.floor(Math.random() * 4)],
+                animationDelay: `${Math.random() * 0.5}s`
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-xl font-semibold gradient-text">Credit Score</h3>
         <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
@@ -95,11 +118,11 @@ function CreditScoreCard({ address }) {
       
       <div className="flex items-center justify-between mb-6">
         <div>
-          <div className={`text-6xl font-bold ${scoreColor} score-animate`}>
+          <div className={`text-6xl font-bold ${scoreColor} score-animate score-count-animate`}>
             {profile?.score || 500}
           </div>
           {prevScore !== null && prevScore !== profile?.score && (
-            <div className="text-sm mt-2 text-rialo">
+            <div className="text-sm mt-2 text-rialo font-semibold">
               {prevScore} → {profile?.score}
             </div>
           )}
@@ -111,6 +134,16 @@ function CreditScoreCard({ address }) {
           <p className="text-2xl font-semibold">{profile?.totalTransactions || 0}</p>
           <p className="text-sm text-gray-400 mt-2">Success</p>
           <p className="text-lg text-green-400">{profile?.successfulTransactions || 0}</p>
+        </div>
+      </div>
+
+      {/* Animated progress bar */}
+      <div className="mb-4 pt-4 border-t border-gray-700">
+        <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
+          <div 
+            className="h-2 rounded-full bg-gradient-to-r from-rialo to-rialo-light transition-all duration-1000"
+            style={{ width: `${((profile?.score || 500) - 300) / 550 * 100}%` }}
+          ></div>
         </div>
       </div>
 
@@ -130,7 +163,7 @@ function CreditScoreCard({ address }) {
       </div>
 
       {message && (
-        <div className="mb-4 p-3 bg-gray-700/50 rounded-lg text-sm text-center border border-rialo/30 alert-animate">
+        <div className="mb-4 p-3 bg-gray-700/50 rounded-lg text-sm text-center border border-rialo/30 alert-animate glitch">
           {message}
         </div>
       )}
@@ -141,14 +174,14 @@ function CreditScoreCard({ address }) {
           <button
             onClick={() => simulateTransaction(true, '1.0')}
             disabled={loading}
-            className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-green-500/30"
+            className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-green-500/30 hover:shadow-green-500/50"
           >
             + Success
           </button>
           <button
             onClick={() => simulateTransaction(false, '0.5')}
             disabled={loading}
-            className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-red-500/30"
+            className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-red-500/30 hover:shadow-red-500/50"
           >
             - Failure
           </button>
