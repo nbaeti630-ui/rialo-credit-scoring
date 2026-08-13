@@ -7,4 +7,119 @@ body {
   font-family: 'Inter', sans-serif;
   background-color: #0b0c10;
   color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Animated background */
+.animated-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255, 92, 29, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+    linear-gradient(180deg, #0b0c10 0%, #1a1a2e 100%);
+}
+
+/* Neon glow effects */
+.neon-text {
+  text-shadow: 0 0 10px rgba(255, 92, 29, 0.8), 0 0 20px rgba(255, 92, 29, 0.5), 0 0 40px rgba(255, 92, 29, 0.3);
+}
+
+.neon-border {
+  box-shadow: 0 0 10px rgba(255, 92, 29, 0.5), 0 0 20px rgba(255, 92, 29, 0.3), inset 0 0 10px rgba(255, 92, 29, 0.1);
+}
+
+.neon-card {
+  background: rgba(17, 24, 39, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 92, 29, 0.3);
+  box-shadow: 0 0 20px rgba(255, 92, 29, 0.2), 0 8px 32px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.neon-card:hover {
+  border-color: rgba(255, 92, 29, 0.6);
+  box-shadow: 0 0 30px rgba(255, 92, 29, 0.4), 0 8px 32px rgba(0, 0, 0, 0.6);
+  transform: translateY(-2px);
+}
+
+/* Score animation */
+@keyframes scorePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.score-animate {
+  animation: scorePulse 2s ease-in-out infinite;
+}
+
+/* Alert slide-in */
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.alert-animate {
+  animation: slideIn 0.5s ease-out;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #FF5C1D 0%, #FF8C42 50%, #FFB347 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #FF5C1D;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF8C42;
+}
+
+/* Loading spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 92, 29, 0.3);
+  border-top-color: #FF5C1D;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Particle effect container */
+.particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
 }

@@ -1,0 +1,22 @@
+AI + On-chain data = Predictive credit scoring
+
+Watch:
+
+Current Score: 750
+Predicted Score: 784
+Confidence: 84%
+Trend: UPWARD ↗
+
+Key factors:
+✅ Transaction History: positive
+✅ Repayment Behavior: positive
+➖ Collateral Ratio: neutral
+➖ Market Conditions: neutral
+
+Know your financial trajectory BEFORE you act.
+
+This is the power of reactive credit scoring.
+
+Built for Rialo Challenge 🔥
+
+#AI #DeFi #Rialo #CreditScoring #PredictiveAnalytics

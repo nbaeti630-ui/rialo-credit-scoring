@@ -1,7 +1,11 @@
 node_modules
 .env
-dist
-build
-.cache
-*.log
+artifacts
+cache
 coverage
+*.log
+build
+dist
+.cache
+.vercel
+.railway

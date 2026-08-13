@@ -1,0 +1,16 @@
+Real-time credit scoring demo:
+
+Wallet: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+
+Step 1: Enter address → Score: 750 (Low Risk)
+Step 2: Click "+ Success" → Score: 780
+Step 3: Alert generated: "INCREASE: 750 → 780"
+Step 4: Click "- Failure" → Score: 760
+Step 5: Alert generated: "DECREASE: 780 → 760"
+
+All in real-time. All on-chain.
+
+Try it yourself:
+[link]
+
+#Rialo #DeFi #Web3 #Demo #CreditScoring

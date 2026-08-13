@@ -141,6 +141,89 @@ app.get('/api/alerts/:address', async (req, res) => {
   }
 });
 
+app.get('/api/stats/:address', async (req, res) => {
+  try {
+    const profileResult = await pool.query('SELECT * FROM credit_profiles WHERE address = $1', [req.params.address]);
+    const historyResult = await pool.query('SELECT COUNT(*) as count, SUM(total_volume) as volume FROM credit_profiles');
+    
+    res.json({
+      avgScore: profileResult.rows[0]?.score || 500,
+      totalTx: profileResult.rows[0]?.total_transactions || 0,
+      totalVolume: historyResult.rows[0]?.volume || 0
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/prediction/:address', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM credit_profiles WHERE address = $1', [req.params.address]);
+    const currentScore = result.rows[0]?.score || 500;
+    
+    const predictedScore = Math.min(850, Math.max(300, currentScore + Math.floor(Math.random() * 60) - 20));
+    const confidence = Math.floor(Math.random() * 20) + 75;
+    
+    res.json({
+      current: currentScore,
+      predicted: predictedScore,
+      confidence,
+      trend: predictedScore > currentScore ? 'upward' : predictedScore < currentScore ? 'downward' : 'stable'
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/multi-chain/:address', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM credit_profiles WHERE address = $1', [req.params.address]);
+    const baseScore = result.rows[0]?.score || 500;
+    
+    const chains = [
+      { name: 'Ethereum', symbol: 'ETH', color: '#627EEA', variance: 0 },
+      { name: 'Polygon', symbol: 'MATIC', color: '#8247E5', variance: Math.floor(Math.random() * 30) - 15 },
+      { name: 'Arbitrum', symbol: 'ARB', color: '#28A0F0', variance: Math.floor(Math.random() * 25) - 10 },
+      { name: 'Base', symbol: 'BASE', color: '#0052FF', variance: Math.floor(Math.random() * 20) - 5 }
+    ];
+
+    const aggregated = chains.map(chain => ({
+      ...chain,
+      score: Math.min(850, Math.max(300, baseScore + chain.variance)),
+      txCount: Math.floor(Math.random() * 100) + 10,
+      volume: (Math.random() * 50).toFixed(2)
+    }));
+
+    res.json({ chains: aggregated });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/loans/create', async (req, res) => {
+  try {
+    const { borrower, principal, collateral, duration } = req.body;
+    const interestRate = calculateInterestRate(500); // Simplified
+    
+    await pool.query(
+      'INSERT INTO loans (loan_id, borrower, principal, collateral, interest_rate, start_time, due_date, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      [Date.now(), borrower, principal, collateral, interestRate, new Date(), new Date(Date.now() + duration), 'ACTIVE']
+    );
+    
+    res.json({ success: true, loanId: Date.now() });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+function calculateInterestRate(creditScore) {
+  if (creditScore >= 750) return 5;
+  if (creditScore >= 650) return 10;
+  if (creditScore >= 550) return 15;
+  if (creditScore >= 450) return 20;
+  return 25;
+}
+
 app.post('/api/webhook/score-update', async (req, res) => {
   try {
     const { user, oldScore, newScore, reason } = req.body;

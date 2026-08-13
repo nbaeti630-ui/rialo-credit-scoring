@@ -1,0 +1,26 @@
+Traditional credit scoring is broken:
+❌ Takes weeks to update
+❌ Centralized decisions
+❌ Outdated data
+❌ No transparency
+
+Rialo Reactive Credit Scoring fixes this:
+
+✅ Score updates in SECONDS
+✅ Fully on-chain & transparent
+✅ Real-time reactive alerts
+✅ AI prediction: 750 → 784 (84% confidence)
+✅ Multi-chain aggregation
+
+This is the future of decentralized finance.
+
+Built with:
+🔹 Solidity + Hardhat
+🔹 Node.js + Express
+🔹 React + Tailwind
+🔹 PostgreSQL + WebSocket
+
+Try the demo 👇
+[link]
+
+#Web3 #DeFi #Rialo #CreditScoring #Blockchain

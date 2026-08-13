@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
@@ -8,6 +8,7 @@ function CreditScoreCard({ address }) {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [prevScore, setPrevScore] = useState(null);
 
   useEffect(() => {
     if (!address) return;
@@ -40,16 +41,24 @@ function CreditScoreCard({ address }) {
     setLoading(true);
     setMessage('Processing transaction...');
     try {
+      const oldScore = profile?.score || 500;
+      const newScore = Math.min(850, Math.max(300, oldScore + (success ? 30 : -20)));
+      
       await axios.post(`${API_URL}/api/webhook/score-update`, {
         user: address,
-        oldScore: profile?.score || 500,
-        newScore: profile ? profile.score + (success ? 30 : -20) : 500,
+        oldScore: oldScore,
+        newScore: newScore,
         reason: success ? `Successful transaction: ${amount} ETH` : `Failed transaction: ${amount} ETH`
       });
+      
+      setPrevScore(oldScore);
       setMessage(success ? '✓ Transaction successful' : '✗ Transaction failed');
       await fetchProfile();
       await fetchLoans();
-      setTimeout(() => setMessage(''), 3000);
+      setTimeout(() => {
+        setMessage('');
+        setPrevScore(null);
+      }, 3000);
     } catch (e) {
       setMessage('Error processing transaction');
     } finally {
@@ -59,7 +68,7 @@ function CreditScoreCard({ address }) {
 
   if (!address) {
     return (
-      <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div className="neon-card rounded-lg p-6 border border-gray-700">
         <p className="text-gray-400">Enter a wallet address to view credit score</p>
       </div>
     );
@@ -69,52 +78,77 @@ function CreditScoreCard({ address }) {
                      profile?.score >= 600 ? 'text-yellow-400' : 'text-red-400';
   const riskLevel = profile?.score >= 700 ? 'Low Risk' : 
                     profile?.score >= 600 ? 'Medium Risk' : 'High Risk';
+  const scoreGlow = profile?.score >= 700 ? 'shadow-green-500/50' : 
+                    profile?.score >= 600 ? 'shadow-yellow-500/50' : 'shadow-red-500/50';
 
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-      <h3 className="text-xl font-semibold mb-4">Credit Score</h3>
-      
+    <div className="neon-card rounded-lg p-6 border border-gray-700">
       <div className="flex items-center justify-between mb-4">
+        <h3 className="text-xl font-semibold gradient-text">Credit Score</h3>
+        <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+          profile?.score >= 700 ? 'bg-green-500/20 text-green-400' : 
+          profile?.score >= 600 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'
+        }`}>
+          {riskLevel}
+        </span>
+      </div>
+      
+      <div className="flex items-center justify-between mb-6">
         <div>
-          <div className={`text-5xl font-bold ${scoreColor}`}>
+          <div className={`text-6xl font-bold ${scoreColor} score-animate`}>
             {profile?.score || 500}
           </div>
+          {prevScore !== null && prevScore !== profile?.score && (
+            <div className="text-sm mt-2 text-rialo">
+              {prevScore} → {profile?.score}
+            </div>
+          )}
           <p className="text-gray-400 mt-2">Range: 300 - 850</p>
-          <p className="text-sm text-gray-500 mt-1">{riskLevel}</p>
         </div>
         <div className="text-right">
-          <p className="text-sm text-gray-400">Total Transactions</p>
+          <div className="text-4xl">📊</div>
+          <p className="text-sm text-gray-400 mt-2">Total Tx</p>
           <p className="text-2xl font-semibold">{profile?.totalTransactions || 0}</p>
-          <p className="text-sm text-gray-400 mt-2">Successful</p>
-          <p className="text-lg">{profile?.successfulTransactions || 0}</p>
+          <p className="text-sm text-gray-400 mt-2">Success</p>
+          <p className="text-lg text-green-400">{profile?.successfulTransactions || 0}</p>
         </div>
       </div>
 
       <div className="mb-4 pt-4 border-t border-gray-700">
-        <p className="text-sm text-gray-400">Volume</p>
-        <p className="text-lg font-semibold">{parseFloat(profile?.totalVolume || 0).toFixed(4)} ETH</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <p className="text-sm text-gray-400">Volume</p>
+            <p className="text-lg font-semibold">{parseFloat(profile?.totalVolume || 0).toFixed(4)} ETH</p>
+          </div>
+          <div className="text-right">
+            <p className="text-sm text-gray-400">Last Updated</p>
+            <p className="text-sm text-gray-300">
+              {profile?.lastUpdated ? new Date(profile.lastUpdated).toLocaleTimeString() : 'Never'}
+            </p>
+          </div>
+        </div>
       </div>
 
       {message && (
-        <div className="mb-4 p-2 bg-gray-700 rounded text-sm text-center">
+        <div className="mb-4 p-3 bg-gray-700/50 rounded-lg text-sm text-center border border-rialo/30 alert-animate">
           {message}
         </div>
       )}
 
       <div className="space-y-2">
-        <p className="text-sm text-gray-400">Simulate Transaction</p>
+        <p className="text-sm text-gray-400 font-semibold">⚡ Simulate Transaction</p>
         <div className="flex gap-2">
           <button
             onClick={() => simulateTransaction(true, '1.0')}
             disabled={loading}
-            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 text-white px-3 py-2 rounded text-sm transition"
+            className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-green-500/30"
           >
             + Success
           </button>
           <button
             onClick={() => simulateTransaction(false, '0.5')}
             disabled={loading}
-            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 text-white px-3 py-2 rounded text-sm transition"
+            className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-600 disabled:to-gray-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg shadow-red-500/30"
           >
             - Failure
           </button>
@@ -123,12 +157,12 @@ function CreditScoreCard({ address }) {
 
       {loans.length > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-700">
-          <p className="text-sm text-gray-400 mb-2">Active Loans</p>
+          <p className="text-sm text-gray-400 mb-2 font-semibold">💼 Active Loans</p>
           {loans.map((loan) => (
-            <div key={loan.id} className="bg-gray-700 rounded p-2 mb-2 text-sm">
-              <div className="flex justify-between">
-                <span>Loan #{loan.loan_id}</span>
-                <span className="text-rialo">{loan.interest_rate}% APR</span>
+            <div key={loan.id} className="bg-gray-700/50 rounded-lg p-3 mb-2 border border-gray-600 hover:border-rialo/50 transition">
+              <div className="flex justify-between items-center">
+                <span className="font-semibold">Loan #{loan.loan_id}</span>
+                <span className="text-rialo font-bold">{loan.interest_rate}% APR</span>
               </div>
               <div className="text-xs text-gray-400 mt-1">
                 {parseFloat(loan.principal).toFixed(2)} ETH • Due: {new Date(loan.due_date).toLocaleDateString()}
