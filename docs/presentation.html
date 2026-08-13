@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rialo Reactive Credit Scoring — Presentation</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #111827;
+      --accent: #FF5C1D;
+      --accent2: #FF8C42;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 48px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .slide h1 {
+      font-size: 64px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin: 0 0 16px;
+    }
+    .slide h2 {
+      font-size: 40px;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    .slide p {
+      font-size: 20px;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 900px;
+      margin: 0 0 18px;
+    }
+    .accent { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(255, 92, 29, 0.25);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 0 20px rgba(255, 92, 29, 0.12), 0 10px 30px rgba(0,0,0,0.45);
+      backdrop-filter: blur(10px);
+    }
+    .card .icon { font-size: 28px; }
+    .card .title { font-weight: 700; font-size: 16px; margin-top: 8px; }
+    .card .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 92, 29, 0.15);
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(17,24,39,0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .controls button {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .controls button:hover { background: rgba(255,255,255,0.14); }
+    .controls .page {
+      color: var(--muted);
+      font-size: 13px;
+      min-width: 60px;
+      text-align: center;
+    }
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 10;
+      transition: width 0.3s ease;
+    }
+    .bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(255, 92, 29, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #0b0c10 0%, #111827 100%);
+      z-index: -1;
+    }
+    .code {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .big {
+      font-size: 96px;
+      font-weight: 900;
+      color: var(--accent);
+      text-shadow: 0 0 30px rgba(255, 92, 29, 0.6);
+    }
+    ul { padding-left: 20px; margin: 10px 0 0; }
+    li { font-size: 18px; color: var(--muted); margin-bottom: 8px; }
+    .img-frame {
+      margin-top: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .img-frame img { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="progress" id="progress" style="width:0%"></div>
+
+  <!-- Slide 1 -->
+  <div class="slide active" data-index="0">
+    <div class="badge">Rialo Challenge Submission</div>
+    <h1 class="accent" style="margin-top:12px">Rialo Reactive<br/>Credit Scoring</h1>
+    <p>On-chain credit scoring with reactive transaction alerts, AI prediction, and multi-chain reputation aggregation.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">⚡</div><div class="title">Reactive</div><div class="sub">Real-time score updates on every transaction</div></div>
+      <div class="card"><div class="icon">🤖</div><div class="title">AI Prediction</div><div class="sub">Forecast future credit trajectories</div></div>
+      <div class="card"><div class="icon">⛓️</div><div class="title">Multi-Chain</div><div class="sub">Unified reputation across chains</div></div>
+    </div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide" data-index="1">
+    <h2>Problem</h2>
+    <p>Traditional and on-chain credit systems are slow, centralized, and static.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">🐢</div><div class="title">Slow Updates</div><div class="sub">Weeks for score changes; not reactive.</div></div>
+      <div class="card"><div class="icon">🏦</div><div class="title">Centralized</div><div class="sub">Opaque decisions, limited transparency.</div></div>
+      <div class="card"><div class="icon">🔒</div><div class="title">Siloed</div><div class="sub">No cross-chain credit aggregation.</div></div>
+    </div>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="slide" data-index="2">
+    <h2>Solution <span class="accent">Highlights</span></h2>
+    <div class="split">
+      <div>
+        <ul>
+          <li>Reactive on-chain scoring events</li>
+          <li>Real-time alerts via WebSocket</li>
+          <li>AI prediction with confidence</li>
+          <li>Multi-chain aggregation</li>
+          <li>Dynamic loan interest rates</li>
+        </ul>
+      </div>
+      <div>
+        <div class="code">Contracts: Solidity + Hardhat
+Backend: Node.js + Express
+Database: PostgreSQL
+Frontend: React + Tailwind
+Network: Sepolia / Rialo testnet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide" data-index="3">
+    <h2>Live Demo <span class="muted">Walkthrough</span></h2>
+    <p>Wallet: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266</p>
+    <div class="code">Step 1: Enter wallet → Score: 750
+Step 2: +Success → Score: 780
+Step 3: Alert generated
+Step 4: -Failure → Score: 760
+Step 5: AI prediction: 784 (84%)
+Step 6: Multi-chain view: ETH/MATIC/ARB/BASE</div>
+  </div>
+
+  <!-- Slide 5 -->
+  <div class="slide" data-index="4">
+    <h2>Architecture</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">📄</div><div class="title">Smart Contracts</div><div class="sub">CreditScoring + LoanManager</div></div>
+      <div class="card"><div class="icon">🔌</div><div class="title">Backend API</div><div class="sub">REST + WebSocket</div></div>
+      <div class="card"><div class="icon">🖥️</div><div class="title">Frontend</div><div class="sub">React + Tailwind dashboard</div></div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><div class="icon">🗄️</div><div class="title">PostgreSQL</div><div class="sub">History + analytics</div></div>
+      <div class="card"><div class="icon">🧪</div><div class="title">Hardhat Tests</div><div class="sub">7/7 passing</div></div>
+      <div class="card"><div class="icon">🚀</div><div class="title">Testnet</div><div class="sub">Sepolia ready</div></div>
+    </div>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide" data-index="5">
+    <h2>Why This Wins</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">✅</div><div class="title">Working Prototype</div><div class="sub">Live dashboard + tests</div></div>
+      <div class="card"><div class="icon">🧠</div><div class="title">AI + Web3</div><div class="sub">Predictive on-chain scoring</div></div>
+      <div class="card"><div class="icon">🌐</div><div class="title">Multi-Chain</div><div class="sub">Aggregated reputation</div></div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><div class="icon">🎨</div><div class="title">Spectacular UI</div><div class="sub">Particles + neon + animations</div></div>
+      <div class="card"><div class="icon">📦</div><div class="title">Production-Ready</div><div class="sub">Auditable + modular</div></div>
+      <div class="card"><div class="icon">🔄</div><div class="title">Reactive</div><div class="sub">Rialo-native automation</div></div>
+    </div>
+  </div>
+
+  <!-- Slide 7 -->
+  <div class="slide" data-index="6">
+    <h2>GitHub</h2>
+    <p>nbaeti630-ui/rialo-credit-scoring</p>
+    <div class="code">git clone https://github.com/nbaeti630-ui/rialo-credit-scoring.git
+cd rialo-credit-scoring
+npm install
+npx hardhat test
+npx hardhat run scripts/deploy.js --network localhost</div>
+    <p class="muted" style="margin-top:10px">Built for Rialo Challenge — Infrastructure for the next generation of intelligent systems.</p>
+  </div>
+
+  <div class="controls">
+    <button id="prev">Prev</button>
+    <div class="page" id="page">1 / 7</div>
+    <button id="next">Next</button>
+    <button id="auto">Auto</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.getElementById('progress');
+    const page = document.getElementById('page');
+    let current = 0;
+    let autoplay = null;
+    const goTo = (i) => {
+      slides[current].classList.remove('active');
+      current = (i + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      page.textContent = `${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    };
+    document.getElementById('prev').onclick = () => goTo(current - 1);
+    document.getElementById('next').onclick = () => goTo(current + 1);
+    document.getElementById('auto').onclick = () => {
+      if (autoplay) { clearInterval(autoplay); autoplay = null; return; }
+      autoplay = setInterval(() => goTo(current + 1), 3500);
+    };
+    document.onkeydown = (e) => {
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+    };
+    goTo(0);
+  </script>
+</body>
+</html>
