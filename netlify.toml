@@ -1,0 +1,3 @@
+[build]
+  publish = "frontend/build"
+  command = "echo 'Using pre-built files'"
